@@ -1,0 +1,6 @@
+# Base Loom verification
+
+- Official scope: [EIP-1559 specification](https://eips.ethereum.org/EIPS/eip-1559#specification). The recurrence starts after the fork and holds the hypothetical gas limit fixed. It tests fee compatibility only, not inclusion or transaction validity as a whole.
+- The pure BigInt core is covered by 12 Node test suites, including 2,200 exact decimal round trips, 9,600 recurrence inputs compared with a separate bounded-number oracle, and 6,900 exhaustive cap/base/tip combinations. Fixed tests cover odd block limits, zero base fee, the minimum upward step, truncation, next-block causality, precision, overflow-range values, invalid plans, and blank blocked CSV costs.
+- The browser integration opens the actual `file://` distribution in offline Chromium. It checks keyboard and emulated touch, accurate visual-state labels, sizing at 24 widths (320–1366 pixels), invalid input and export guards, undo, two-to-24-block bounds, file picker, JSON round trip and malformed import, exact CSV downloads, and zero HTTP requests or JavaScript errors. With `AXE_PATH`, five given states are scanned for WCAG A/AA issues.
+- Desktop and emulated mobile render reviewed by screenshot. Other engines and physical phones are not verified. No mainnet, wallet, real transaction, or account used.
