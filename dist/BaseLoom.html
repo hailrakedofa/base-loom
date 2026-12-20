@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Base Loom | Offline EIP-1559 Fee Simulator</title>
+<meta name="description" content="Explore exact Ethereum EIP-1559 base fee changes and compare two fee caps on a synthetic block timeline. A standalone offline gas fee simulator.">
+<style>:root{color-scheme:light;--paper:#f5f5ed;--panel:#fffef8;--ink:#172219;--muted:#526055;--line:#d2d8cb;--dark:#182b22;--darker:#14251d;--luminous:#dcf8a1;--soft:#e5eadd;--a:#a877ef;--b:#efbc71;--radius:24px;--mono:ui-monospace,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 90% 0%,#e8ecdf 0,transparent 37%),var(--paper);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px;line-height:1.45}a{color:#254a33;text-underline-offset:3px}button,input,select{font:inherit;color:inherit;max-width:100%}button,select{cursor:pointer}button{border:1px solid #aeb9a7;background:#fafbf4;border-radius:10px;font-weight:650;padding:10px 13px;min-height:44px}button:hover:not(:disabled){border-color:#58755e;background:#eaf0df}button:disabled{cursor:not-allowed;opacity:.49}button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #346b4d;outline-offset:3px}button[aria-pressed="true"]{font-weight:800}input:not([type=file]),select{border:1px solid #aab8a9;border-radius:9px;background:#fff;min-height:43px;width:100%;padding:8px 10px}input:not([type=file]){font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:.88rem}
+[hidden]{display:none!important}h1,h2,h3,p{margin:0}.shell{width:min(1220px,calc(100% - 64px));margin:auto}.mast{display:flex;justify-content:space-between;align-items:center;padding:24px 0;border-bottom:1px solid var(--line);gap:12px}.brand{display:flex;align-items:center;gap:10px;font-size:1.24rem;font-weight:770;letter-spacing:-.05em;white-space:nowrap}.brand-light{font-weight:500}.mast-right{display:flex;align-items:center;gap:17px}.offline,.protocol,.eyebrow,footer span:first-child{font:700 .7rem/1.45 var(--mono);letter-spacing:.135em}.offline{display:inline-flex;align-items:center;gap:7px;color:#354d3a;white-space:nowrap}.offline span{width:8px;height:8px;border-radius:50%;background:#4a7a56}.protocol{padding:5px 9px;border:1px solid #aeb9a7;border-radius:999px;white-space:nowrap}.intro{padding:31px 0 26px}.eyebrow{color:#435b48}.eyebrow b{background:var(--luminous);color:#233524;border-radius:4px;padding:3px 5px;margin-right:4px}.intro h1{font-size:clamp(2.16rem,4.6vw,4.15rem);line-height:1.05;letter-spacing:-.068em;font-weight:740;margin:12px 0 9px;max-width:1050px}.intro h1 em{font-family:Georgia,serif;font-weight:400;color:#355c40;letter-spacing:-.065em}.intro p{color:var(--muted);max-width:720px;font-size:1.03rem}
+.workbench{display:grid;grid-template-columns:minmax(0,2.42fr) minmax(278px,1fr);gap:14px;align-items:stretch}.timeline-panel{min-width:0;background:linear-gradient(147deg,var(--dark),var(--darker));color:#eff7e8;border-radius:var(--radius);padding:22px 23px 18px;position:relative}.panelheader{display:flex;gap:16px;align-items:flex-start;justify-content:space-between}.panelheader h2,.settings h2,.tools h2{font-size:1.28rem;letter-spacing:-.033em}.panelheader p{color:#c5d4c4;margin-top:2px;font-size:.87rem}.preset{width:157px;flex:0 0 auto;color:#d9e5d6;font-size:.75rem;font-weight:700}.preset select{margin-top:4px;background:#23382a;border-color:#6f8874;color:#eff7e8;font-size:.85rem}.timeline-panel :focus-visible{outline-color:#d4f688}.legend{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:.75rem;color:#dce9d9;margin-top:12px}.legend span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}.legend i{display:inline-block;width:15px;height:2px;background:var(--luminous);border-radius:2px}.legend .akey{border-top:2px dashed #cdb0fc;background:none}.legend .bkey{border-top:2px dotted #ffd48c;background:none}.legend .barkey{width:8px;height:8px;background:#92a996}.chart-wrap{min-width:0;min-height:208px;margin:10px 0 0}.chart-wrap svg{width:100%;height:auto;display:block;overflow:visible}.chart-wrap text{font:10px var(--mono);fill:#c9d8c9;font-variant-numeric:tabular-nums}.chart-wrap .seltext{fill:#efffd3;font-weight:800}.gr{stroke:#42624c;stroke-width:1}.capline{fill:none;stroke-width:2}.ca{stroke:#cfaffe;stroke-dasharray:8 5}.cb{stroke:#f4c583;stroke-dasharray:2 4}.pathline{fill:none;stroke:#def99f;stroke-width:3;stroke-linejoin:round}.dot{fill:#e4ffa9;stroke:#1a2f23;stroke-width:1}.seldot{fill:#f6ffde;stroke:#233729;stroke-width:2}.cursorLine{stroke:#abc595;stroke-width:1;stroke-dasharray:3 4}.bar{fill:#778e7e}.selbar{fill:#d9ffa0}
+.rail-header{display:flex;justify-content:space-between;font-size:.72rem;color:#c6d6c8;gap:8px}.rail-header span:first-child{font-weight:750;color:#edf7e6}.blocks{position:relative;display:flex;gap:5px;overflow:auto;padding:5px 3px 7px;scrollbar-color:#779682 #263b2c}.blocks button{flex:1 0 34px;min-height:39px;min-width:0;padding:5px;background:#24382b;color:#e7f2e4;border-color:#637c68;font:700 .76rem var(--mono)}.blocks button:hover:not(:disabled){background:#344f3b;border-color:#b3c7b0}.blocks button[aria-pressed="true"],.blocks button[aria-pressed="true"]:hover{background:var(--luminous);color:#1f321c;border-color:var(--luminous)}.blocks button:focus-visible{outline-offset:-4px;outline-color:#aaf070}.blocks button[aria-pressed="true"]:focus-visible{outline-color:#305134}.striplines{display:grid;gap:5px;margin-top:8px}.stripe{display:grid;align-items:center;grid-template-columns:20px minmax(0,1fr) auto;gap:8px;font-size:.72rem;color:#d7e5d7}.stripe b{font-family:var(--mono);color:#e0c9ff}.stripe.b b{color:#ffd791}.segments{display:flex;gap:3px;min-width:0}.segments span{flex:1;min-width:0;height:6px;background:#91b68d;border-radius:2px}.segments .squeezed{background:repeating-linear-gradient(135deg,#efc78f 0 3px,#5b4a29 3px 5px)}.segments .blocked{background:#d17369;box-shadow:inset 0 0 0 1px #ebb3a5}
+.settings{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px 19px}.settings>p{color:var(--muted);font-size:.83rem;margin:4px 0 13px}.setting-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 9px}.settings label,.block-edit label{display:block;min-width:0;font-weight:680;font-size:.78rem}.settings label input,.block-edit input{display:block;margin-top:4px}.settings small{font-size:.70rem;color:var(--muted);font-weight:550}.profile{min-inline-size:0;margin:13px 0 0;border-radius:13px;border:1px solid #d9d2e8;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px 10px 10px;background:#f7f2ff}.profile.b{background:#fff6e5;border-color:#e3d2ac}.profile legend{padding:0 5px;font-size:.79rem;font-weight:750}.profile legend b{background:#593384;color:#fff;display:inline-grid;place-items:center;border-radius:5px;width:20px;height:20px;margin-right:2px;font:700 .72rem var(--mono)}.profile.b legend b{background:#74501d}.settings p.aside-note{margin:13px 0 0;font-size:.77rem;line-height:1.43}
+.inspect{margin-top:23px;padding:22px 22px 16px;border:1px solid var(--line);background:#edf0e6;border-radius:var(--radius)}.inspect-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}.inspect h2{font-size:2rem;letter-spacing:-.065em;margin-top:4px;line-height:1.1}.stepper{display:flex;gap:6px}.stepper button{width:44px;padding:0}.inspect-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.block-edit,.fee-box{border:1px solid var(--line);background:#fffffa;border-radius:15px;padding:16px;min-width:0}.block-edit input{width:100%;margin-top:6px}.pills,.duration{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}.pills button{font-size:.76rem;padding:4px 8px;min-height:36px;background:#f1f5ea}.duration{margin:13px 0 0}.duration button{font-size:.81rem;padding:7px 10px;min-height:40px}.block-flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center;background:#eaf0e3;border-radius:9px;margin-top:15px;padding:9px}.block-flow span:not([aria-hidden]){display:block;font-size:.73rem;color:var(--muted)}.block-flow b{display:block;font-family:var(--mono);font-size:.87rem;overflow-wrap:anywhere}.block-edit p{font-size:.77rem;color:var(--muted);margin-top:9px}.fee-box.a{background:#f8f2ff;border-color:#d9d1e6}.fee-box.b{background:#fff6e5;border-color:#e6d8b6}.fee-head{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}.fee-head h3{font-size:1rem}.status-pill{display:inline-block;font-weight:750;border-radius:5px;padding:3px 6px;font-size:.70rem;background:#e3f0db;color:#305336}.status-pill.squeezed{background:#f9e4b4;color:#623e14}.status-pill.blocked{background:#f8ddd8;color:#6d261c}.fee-total{border-bottom:1px solid #cfcabf;margin:9px 0 8px;padding-bottom:7px}.fee-total span{display:block;font-size:.72rem;color:var(--muted)}.fee-total strong{font-family:var(--mono);font-size:clamp(1.03rem,1.6vw,1.53rem);line-height:1.2;overflow-wrap:anywhere}.fee-box dl{display:grid;gap:4px;margin:0;font-size:.77rem}.fee-box dl>div{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0}.fee-box dt{color:var(--muted)}.fee-box dd{margin:0;font:600 .75rem/1.45 var(--mono);text-align:right;overflow-wrap:anywhere;min-width:0}
+.tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:20px}.tools-copy{flex:1 1 280px}.tools-copy p{font-size:.84rem;color:var(--muted);margin-top:2px}.primary{background:#263c2b;color:#f5ffed;border-color:#263c2b}.primary:hover:not(:disabled){background:#385a41;color:#fff}.notice{min-height:24px;color:#3d5540;font-size:.82rem;padding-top:4px}.error{background:#ffe6db;color:#53251d;font-weight:650;border-radius:8px;padding:8px 12px;margin:10px 0;font-size:.81rem}.trace,.explain{border-top:1px solid var(--line);padding:10px 0}.trace summary,.explain summary{cursor:pointer;font-weight:670;padding:6px 2px}.explain p{margin:9px 0;font-size:.88rem;max-width:760px;color:var(--muted)}.scroll{overflow:auto;margin:9px 0}table{border-collapse:collapse;min-width:600px;width:100%;font-size:.80rem}caption{text-align:left;color:var(--muted);margin-bottom:4px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:7px}thead{background:#e7eddf}td{font-variant-numeric:tabular-nums}footer{border-top:1px solid var(--line);color:var(--muted);margin-top:12px;padding:14px 0 23px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.80rem}.skip{position:absolute;left:12px;top:10px;z-index:2;background:white;padding:9px;transform:translateY(-180%)}.skip:focus{transform:translateY(0)}
+@media(max-width:860px){.shell{width:calc(100% - 36px)}.workbench{grid-template-columns:minmax(0,1.7fr) minmax(235px,1fr)}.timeline-panel,.settings{padding:16px}.inspect{padding:16px}.fee-box,.block-edit{padding:12px}.preset{width:132px}}
+@media(max-width:680px){.shell{width:calc(100% - 28px)}.mast{padding:15px 0}.workbench{grid-template-columns:minmax(0,1fr)}.intro{padding:23px 0 19px}.intro h1{font-size:clamp(2.05rem,8.4vw,3.3rem);max-width:560px}.inspect-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.block-edit{grid-column:1/-1}.settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start}.settings h2,.settings p,.setting-grid{grid-column:1/-1}.settings>p,.settings p.aside-note{margin:0}.profile{margin-top:3px}.tools-copy{flex-basis:100%}.chart-wrap{min-height:200px}.legend{gap:6px 14px}.offline,.protocol{font-size:.64rem}.mast-right{gap:8px}}
+@media(max-width:385px){.shell{width:calc(100% - 22px)}.timeline-panel,.settings,.inspect{padding:12px;border-radius:17px}.settings{display:block}.profile{margin-top:10px}.settings>p{margin:0 0 8px}.panelheader{gap:8px}.panelheader h2{font-size:1.16rem}.preset{width:112px}.preset select{padding-inline:5px;font-size:.75rem}.inspect-grid{grid-template-columns:minmax(0,1fr)}.brand{gap:6px;font-size:1.1rem}.offline{letter-spacing:.04em}.protocol{padding:4px 5px}.brand svg{width:29px;height:29px}.chart-wrap svg{overflow:hidden}}
+.states{margin-top:9px}.states i{height:5px;border-radius:2px}.states .coverkey{background:#91b68d}.states .squeezekey{background:repeating-linear-gradient(135deg,#efc78f 0 3px,#5b4a29 3px 5px)}.states .blockedkey{background:#d17369;box-shadow:inset 0 0 0 1px #ebb3a5}
+@media(max-width:515px){.inspect-grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<a href="#workspace" class="skip">Skip to workbench</a>
+<div class="shell">
+<header class="mast">
+  <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#ddf8a2"/><path d="M8 23h5v-5h5v-5h8M8 17h5v-5h5V8" fill="none" stroke="#192619" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Base<span class="brand-light"> Loom</span></span></div>
+  <div class="mast-right"><span class="offline"><span aria-hidden="true"></span> OFFLINE LAB</span><span class="protocol">EIP-1559</span></div>
+</header>
+<main id="workspace" tabindex="-1">
+<section class="intro" aria-labelledby="headline">
+  <div class="eyebrow"><b>01</b> / THE FEE MARKET, UNWOUND</div>
+  <h1>When does a <em>fee cap</em> run out of room?</h1>
+  <p>Change how full the blocks are. Watch the next base fee move, then see when either fee cap starts cutting into the tip.</p>
+</section>
+<section class="workbench" aria-label="Base fee workbench">
+ <div class="timeline-panel">
+   <div class="panelheader">
+     <div><h2>Block timeline</h2><p>Each block’s usage sets the <em>next</em> block’s base fee.</p></div>
+     <label class="preset"><span>Scenario</span><select id="preset"><option value="surge">Demand surge</option><option value="quiet">Quiet spell</option><option value="wei">One-wei steps</option><option value="custom" disabled>Custom</option></select></label>
+   </div>
+   <div id="error" class="error" role="alert" hidden></div>
+   <div class="legend" aria-hidden="true"><span><i class="basekey"></i>Base fee</span><span><i class="akey"></i>Cap A</span><span><i class="bkey"></i>Cap B</span><span><i class="barkey"></i>Block gas used</span></div>
+   <div class="chart-wrap"><svg id="chart" role="img" aria-label="Base fee chart. Exact values are available in the block inspector and all-block trace."></svg></div>
+   <div class="rail-header"><span>Select a block</span><span id="railHint"></span></div>
+   <div id="blocks" class="blocks" role="group" aria-label="Select a block"></div>
+   <div id="summary" class="striplines" role="group" aria-label="Fee coverage across blocks"></div>
+   <div class="legend states" aria-hidden="true"><span><i class="coverkey"></i>Full tip</span><span><i class="squeezekey"></i>Tip squeezed</span><span><i class="blockedkey"></i>Below base</span></div>
+ </div>
+ <aside class="settings" aria-labelledby="settings-heading">
+  <h2 id="settings-heading">Scenario settings</h2><p>Use hypothetical values only. Nothing gets submitted.</p>
+  <div class="setting-grid">
+   <label>Start base <small>gwei</small><input id="seed" maxlength="25" inputmode="decimal" value="24"></label>
+   <label>Block gas limit<input id="blockLimit" maxlength="12" inputmode="numeric" value="30000000"></label>
+   <label>Example gas limit<input id="txLimit" maxlength="12" inputmode="numeric" value="45000"></label>
+   <label>Example gas used<input id="txUsed" maxlength="12" inputmode="numeric" value="36000"></label>
+  </div>
+  <fieldset class="profile a"><legend><b>A</b> Fee profile</legend>
+   <label>Max fee <small>gwei</small><input id="capA" maxlength="25" inputmode="decimal" value="40"></label>
+   <label>Max tip <small>gwei</small><input id="tipA" maxlength="25" inputmode="decimal" value="4"></label>
+  </fieldset>
+  <fieldset class="profile b"><legend><b>B</b> Fee profile</legend>
+   <label>Max fee <small>gwei</small><input id="capB" maxlength="25" inputmode="decimal" value="52"></label>
+   <label>Max tip <small>gwei</small><input id="tipB" maxlength="25" inputmode="decimal" value="2"></label>
+  </fieldset>
+  <p class="aside-note">A fee cap is a ceiling, not a quote. A covered fee does not guarantee inclusion.</p>
+ </aside>
+</section>
+<section class="inspect" aria-labelledby="inspectTitle">
+ <div class="inspect-head"><div><div class="eyebrow"><b>02</b> / TRACE A SINGLE BLOCK</div><h2 id="inspectTitle">Block <span id="blockLabel">06</span></h2></div><div class="stepper"><button id="prev" type="button" aria-label="Previous block">←</button><button id="next" type="button" aria-label="Next block">→</button></div></div>
+ <div class="inspect-grid">
+  <div class="block-edit">
+   <label for="used">Block gas used</label>
+   <input id="used" maxlength="12" inputmode="numeric">
+   <div class="pills" role="group" aria-label="Block utilization presets"><button id="empty" type="button">Empty</button><button id="target" type="button">Target</button><button id="full" type="button">Full</button></div>
+   <div class="block-flow"><div><span>This block</span><b id="baseNow"></b></div><span aria-hidden="true">→</span><div><span>Next block</span><b id="baseNext"></b></div></div>
+   <p id="explain"></p>
+  </div>
+  <article class="fee-box a" id="feeA" aria-label="Fee profile A result"></article>
+  <article class="fee-box b" id="feeB" aria-label="Fee profile B result"></article>
+ </div>
+ <div class="duration"><button id="append" type="button">Add target block</button><button id="remove" type="button">Remove selected block</button><button id="undo" type="button" disabled>Undo last step</button></div>
+</section>
+<div class="tools">
+ <div class="tools-copy"><h2>Carry the experiment forward</h2><p>Save an editable scenario, or export the exact fee trace in wei.</p></div>
+ <button id="save" type="button">Save scenario</button><button id="open" type="button">Open scenario</button><input type="file" id="file" accept=".json,application/json" hidden><button id="export" type="button" class="primary">Export trace CSV</button>
+</div>
+<p id="notice" class="notice" role="status"></p>
+<details class="trace"><summary>Exact values for every block</summary><div id="trace" class="scroll"></div></details>
+<details class="explain"><summary>What this model includes</summary><p>The first displayed block uses the starting base fee. Its usage determines the next one. This model applies the post-fork EIP-1559 recurrence with a constant gas limit. The gas target is half that limit, rounded down. Updates use whole wei, with rises of at least one wei above target.</p><p>For each cap, the example pays base fee plus the smaller of max tip and remaining headroom, provided the cap covers the base fee. The hypothetical charge uses <em>example gas used</em>; the separate gas-limit × cap amount is a ceiling, not a charge. The example is independent of block utilization.</p><p>No inclusion prediction, gas estimation, balances, fork transition, blobs, L2 fees or transactions. <a href="https://eips.ethereum.org/EIPS/eip-1559" rel="noreferrer noopener" target="_blank">Read EIP-1559 (online)</a>.</p></details>
+</main>
+<footer><span>BASE LOOM / LAB 01</span><span>All calculations run on this device.</span></footer>
+</div>
+<script>"use strict";
+const Core = (() => {
+  const GWEI=1_000_000_000n, ETH=GWEI*GWEI, MAX_FEE=1_000_000n*GWEI, MAX_GAS=1_000_000_000n;
+  const SCALE=Object.freeze({wei:1n,gwei:GWEI,eth:ETH});
+  function integer(text, min, max, label){
+    if(typeof text!=="string"||text.length>24||!/^\d+$/.test(text))throw new Error(label+" must be a whole number.");
+    const n=BigInt(text);
+    if(n<min||n>max)throw new Error(label+" must be between "+min+" and "+max+".");
+    return n;
+  }
+  function amount(text,label="Fee",max=MAX_FEE){
+    if(typeof text!=="string"||text.length>25||!/^\d+(?:\.\d{1,9})?$/.test(text))throw new Error(label+" must be a decimal with up to 9 fractional digits.");
+    const [i,f=""]=text.split(".");
+    const value=BigInt(i)*GWEI+BigInt(f.padEnd(9,"0"));
+    if(value>max)throw new Error(label+" must be at most "+format(max)+ " gwei.");
+    return value;
+  }
+  function format(value,unit="gwei"){
+    const scale=SCALE[unit];
+    if(typeof value!=="bigint"||!scale)throw new TypeError("An integer BigInt and known unit are required.");
+    const sign=value<0n?"−":"",n=value<0n?-value:value;
+    const fraction=(n%scale).toString().padStart(scale.toString().length-1,"0").replace(/0+$/,"");
+    return sign+(n/scale).toString()+(fraction?"."+fraction:"");
+  }
+  function nextBase(base,used,limit){
+    if([base,used,limit].some(x=>typeof x!=="bigint")||base<0n||limit<5000n||used<0n||used>limit)throw new RangeError("Invalid block inputs.");
+    const target=limit/2n, diff=used-target;
+    if(diff===0n)return base;
+    const mag=base*(diff<0n?-diff:diff)/target/8n;
+    return diff>0n ? base+(mag<1n?1n:mag) : base-mag;
+  }
+  function charge(base,cap,tip,used,limit){
+    if([base,cap,tip,used,limit].some(x=>typeof x!=="bigint"||x<0n)||tip>cap||used>limit)throw new RangeError("Invalid fee envelope.");
+    const maxGasCost=cap*limit;
+    if(cap<base)return {state:"blocked",maxGasCost,headroom:cap-base};
+    const headroom=cap-base, p=tip<headroom?tip:headroom,price=base+p;
+    return {state:p<tip?"squeezed":"covered",tip:p,price,headroom,burn:base*used,reward:p*used,total:price*used,maxGasCost};
+  }
+  function parse(input) {
+    if(!input||typeof input!=="object"||input.schema!=="base-loom/v1")throw new Error("Choose a Base Loom v1 scenario.");
+    if(!Array.isArray(input.blocks)||input.blocks.length<2||input.blocks.length>24)throw new Error("Use 2–24 blocks.");
+    const blockLimit=integer(input.blockLimit,5000n,MAX_GAS,"Block gas limit");
+    const txLimit=integer(input.txLimit,1n,blockLimit,"Example gas limit"), txUsed=integer(input.txUsed,1n,txLimit,"Example gas used");
+    const seed=amount(input.seed,"Starting base fee");
+    const blocks=Array.from(input.blocks,(p,i)=>integer(p,0n,blockLimit,"Block "+String(i+1)+" gas used"));
+    if(!Array.isArray(input.lanes)||input.lanes.length!==2)throw new Error("Two fee profiles are required.");
+    const lanes=Array.from(input.lanes,(l,i)=>{
+      const label=i===0?"A":"B",cap=amount(l?.cap,"Cap "+label),tip=amount(l?.tip,"Tip "+label);
+      if(tip>cap)throw new Error("Profile "+label+": tip limit cannot exceed the total cap.");
+      return {cap,tip};
+    });
+    return {blockLimit,txLimit,txUsed,blocks,seed,lanes};
+  }
+  function normalize(input){
+    const p=parse(input);
+    return {schema:"base-loom/v1",seed:format(p.seed),blockLimit:String(p.blockLimit),txLimit:String(p.txLimit),txUsed:String(p.txUsed),lanes:p.lanes.map(l=>({cap:format(l.cap),tip:format(l.tip)})),blocks:p.blocks.map(String)};
+  }
+  function simulate(raw){
+    const {blockLimit,txLimit,txUsed,blocks,seed,lanes}=parse(raw);
+    let base=seed;
+    return blocks.map((gas,i)=>{
+      const thisBase=base, next=nextBase(base,gas,blockLimit);
+      const fees=lanes.map(l=>charge(base,l.cap,l.tip,txUsed,txLimit));
+      base=next;
+      return {index:i+1,gas,target:blockLimit/2n,limit:blockLimit,base:thisBase,next,delta:next-thisBase,fees};
+    });
+  }
+  function trace(raw) {
+    const rows=simulate(raw),p=parse(raw);
+    const fields=["block","gas_used","block_gas_limit","gas_target","base_fee_wei_per_gas","next_base_fee_wei_per_gas","delta_wei_per_gas","example_gas_limit","example_gas_used"];
+    const laneCols=["cap_wei_per_gas","requested_tip_wei_per_gas","fee_status","headroom_wei_per_gas","actual_tip_wei_per_gas","effective_wei_per_gas","burn_wei","reward_wei","total_wei","gas_limit_times_cap_wei"];
+    const pack=(f,l)=>[l.cap,l.tip,f.state,f.headroom,f.tip??"",f.price??"",f.burn??"",f.reward??"",f.total??"",f.maxGasCost];
+    return [fields.concat(laneCols.map(c=>"a_"+c),laneCols.map(c=>"b_"+c)).join(","),...rows.map(r=>[r.index,r.gas,r.limit,r.target,r.base,r.next,r.delta,p.txLimit,p.txUsed,...pack(r.fees[0],p.lanes[0]),...pack(r.fees[1],p.lanes[1])].join(","))].join("\r\n")+"\r\n";
+  }
+  const limits="30000000", usual={schema:"base-loom/v1", blockLimit:limits, txLimit:"45000",txUsed:"36000"};
+  function scenario(key){
+    if(key==="quiet")return {...usual,seed:"18",lanes:[{cap:"20",tip:"2"},{cap:"16",tip:"1"}],blocks:[0,15000000,0,7500000,15000000,0,0,9000000,15000000,15000000,0,15000000].map(String)};
+    if(key==="wei")return {...usual,seed:"0.000000001",lanes:[{cap:"0.000000003",tip:"0.000000001"},{cap:"0.000000008",tip:"0.000000002"}],blocks:[30000000,0,30000000,15000000,30000000,0,0,24000000,15000000,0,30000000,0].map(String)};
+    return {...usual,seed:"24",lanes:[{cap:"40",tip:"4"},{cap:"52",tip:"2"}],blocks:[15000000,30000000,30000000,30000000,30000000,30000000,30000000,0,0,0,15000000,15000000].map(String)};
+  }
+  return Object.freeze({GWEI,ETH,amount,format,nextBase,charge,parse,normalize,simulate,trace,scenario});
+})();
+if(typeof module!=="undefined"&&module.exports)module.exports=Core;
+
+ (() => {
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const fields=['seed','blockLimit','txLimit','txUsed','capA','tipA','capB','tipB'];
+  const types={covered:'Full tip',squeezed:'Tip squeezed',blocked:'Below base'};
+  const money=(v,u="gwei")=>Core.format(v,u)+" "+(u==="eth"?"ETH":u);
+  const whole=v=>v.toString().replace(/\B(?=(\d{3})+(?!\d))/g,",");
+  let model=Core.scenario('surge'), index=5, rows=[], parsed, snapshot=null, preset='surge', generation=0;
+  const clone=m=>JSON.parse(JSON.stringify(m));
+  const state=()=>({model:clone(model),index,preset});
+  function remember(){snapshot=state();}
+  function inputValues(){
+    for(const f of fields.slice(0,4))$(f).value=model[f];
+    for(const [i,k] of [[0,'A'],[1,'B']]){
+      $('cap'+k).value=model.lanes[i].cap;$('tip'+k).value=model.lanes[i].tip;
+    }
+    $('used').value=model.blocks[index];
+    $('preset').value=preset;
+  }
+  function note(s){$('notice').textContent=s;}
+  function choose(i, focus=false){
+    if(!Number.isInteger(i)||i<0||i>=model.blocks.length||!rows.length)return;
+    index=i;$('used').value=model.blocks[i];render();
+    const btn=$('blocks').children[i];
+    if(focus)btn?.focus({preventScroll:true});
+    if(btn){
+      const rail=$('blocks'),gap=btn.offsetLeft-rail.offsetLeft;
+      if(gap<rail.scrollLeft)rail.scrollLeft=gap;
+      if(gap+btn.offsetWidth>rail.scrollLeft+rail.clientWidth)rail.scrollLeft=gap+btn.offsetWidth-rail.clientWidth;
+    }
+  }
+  function usageGas(fraction){const n=parsed.blockLimit;return fraction===0?0n:fraction===1?n:n/2n;}
+  function chart(){
+    if(!rows.length)return;
+    const svg=$('chart'), width=Math.max(275,Math.floor(svg.parentElement.clientWidth)), narrow=width<580;
+    const height=narrow?221:276, pad=narrow?43:58, right=width-17, top=18, low=height-58, bottom=height-25;
+    const peak=[...rows.map(x=>x.base),...parsed.lanes.map(l=>l.cap),1n].reduce((a,b)=>a>b?a:b);
+    const p=peak.toString().length, magnitude=10n**BigInt(Math.max(p-2,0));
+    const max=((peak+magnitude-1n)/magnitude)*magnitude;
+    const ratio=(a,b)=>Number(a*1_000_000n/b)/1_000_000;
+    const x=i=>pad+(right-pad)*(i+0.5)/rows.length;
+    const y=v=>low-ratio(v,max)*(low-top);
+    const guides=Array.from({length:5},(_,i)=>{
+      const v=max*BigInt(i)/4n, yy=y(v);
+      return '<line x1="'+pad+'" y1="'+yy+'" x2="'+right+'" y2="'+yy+'" class="gr"/><text x="'+(pad-7)+'" y="'+(yy+3)+'" text-anchor="end">'+Core.format(v,max<1000n?'wei':'gwei')+'</text>';
+    }).join('');
+    const markWidth=Math.min(27,(right-pad)/rows.length*0.49), s=x(index);
+    const bars=rows.map((r,i)=>{
+      const h=ratio(r.gas,r.limit)*22;
+      return '<rect class="'+(index===i?'selbar':'bar')+'" x="'+(x(i)-markWidth/2)+'" y="'+(bottom-h)+'" width="'+markWidth+'" height="'+h+'" rx="2"/>';
+    }).join('');
+    const xp=rows.map((r,i)=>x(i)+','+y(r.base));
+    const fill=[pad+','+low,...xp,right+','+low].join(' ');
+    const points=rows.map((r,i)=>'<circle cx="'+x(i)+'" cy="'+y(r.base)+'" r="'+(i===index?5.8:2.5)+'" class="'+(i===index?'seldot':'dot')+'"/>').join('');
+    const caps=parsed.lanes.map((l,i)=>'<line x1="'+pad+'" x2="'+right+'" y1="'+y(l.cap)+'" y2="'+y(l.cap)+'" class="capline '+(i?'cb':'ca')+'"/>').join('');
+    svg.setAttribute('viewBox','0 0 '+width+' '+height);
+    svg.innerHTML='<defs><linearGradient id="feeArea" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#b6f18d" stop-opacity=".24"/><stop offset="1" stop-color="#b6f18d" stop-opacity="0"/></linearGradient></defs>'+
+     '<text x="'+(pad-7)+'" y="9" text-anchor="end">'+(max<1000n?'wei':'gwei')+'</text>'+guides+
+     '<polygon points="'+fill+'" fill="url(#feeArea)"/>'+caps+
+     '<line class="cursorLine" x1="'+s+'" x2="'+s+'" y1="'+top+'" y2="'+bottom+'"/>'+
+     '<polyline points="'+xp.join(' ')+'" class="pathline"/>'+points+bars+'<line class="gr" x1="'+pad+'" x2="'+right+'" y1="'+(bottom+.5)+'" y2="'+(bottom+.5)+'"/>'+
+     rows.map((r,i)=>i===index||i===0||i===rows.length-1||(!narrow&&rows.length<=14)?'<text class="'+(i===index?'seltext':'')+'" x="'+x(i)+'" y="'+(bottom+15)+'" text-anchor="middle">'+(i+1)+'</text>':'').join('');
+  }
+  function yunit(rows){
+    const hi=rows.reduce((a,r)=>r.base>a?r.base:a,0n);
+    return hi<1000n?'wei':'gwei';
+  }
+  function rail(){
+    if($('blocks').children.length!==rows.length){
+      const items=rows.map((r,i)=>{
+        const b=document.createElement('button');b.type='button';b.textContent=String(i+1).padStart(2,'0');
+        b.addEventListener('click',()=>choose(i));
+        b.addEventListener('keydown',e=>{
+          if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+          e.preventDefault();
+          const next=e.key==='Home'?0:e.key==='End'?rows.length-1:i+(e.key==='ArrowLeft'?-1:1);
+          choose(Math.min(rows.length-1,Math.max(0,next)),true);
+        });
+        return b;
+      });
+      $('blocks').replaceChildren(...items);
+    }
+    rows.forEach((r,i)=>{
+      const b=$('blocks').children[i];
+      b.setAttribute('aria-pressed',String(i===index));
+      b.setAttribute('aria-label','Block '+String(r.index).padStart(2,'0')+', '+money(r.base,yunit(rows))+' base fee');
+      b.title='Block '+r.index+' · '+money(r.base,yunit(rows));
+    });
+    $('railHint').textContent=rows.length+' blocks · ← → to step';
+  }
+  function summary(){
+    const output=parsed.lanes.map((_,i)=>{
+      const tally=rows.reduce((m,r)=>(m[r.fees[i].state]++,m),{covered:0,squeezed:0,blocked:0});
+      const aria=Object.keys(tally).filter(s=>tally[s]).map(s=>tally[s]+' '+types[s].toLowerCase()).join(', ');
+      return '<div class="stripe '+(i?'b':'a')+'"><b>'+ (i?'B':'A')+'</b><div class="segments" role="img" aria-label="Profile '+(i?'B':'A')+': '+aria+'">'+rows.map(r=>'<span class="'+r.fees[i].state+'" title="Block '+r.index+': '+types[r.fees[i].state]+'" aria-hidden="true"></span>').join('')+'</div><span>'+tally.blocked+' below base</span></div>';
+    });
+    $('summary').innerHTML=output.join('');
+  }
+  function fees(elem,f,i){
+    const id=i?'B':'A',u=yunit(rows);
+    const cell=(title,value)=>'<div><dt>'+title+'</dt><dd>'+value+'</dd></div>';
+    const data=f.state==='blocked'
+      ? cell('Short of base',money(-f.headroom,u))+cell('Gas limit × cap',money(f.maxGasCost,'eth'))
+      : cell('Fee per gas',money(f.price,u))+cell('Tip per gas',money(f.tip,u))+cell('Base fee burned',money(f.burn,'eth'))+
+        cell('Priority fee',money(f.reward,'eth'))+cell('Gas limit × cap',money(f.maxGasCost,'eth'));
+    elem.innerHTML='<div class="fee-head"><h3>Profile '+id+'</h3><span class="status-pill '+f.state+'">'+types[f.state]+'</span></div>'+
+      '<div class="fee-total"><span>'+(f.state==='blocked'?'Cap does not cover the base fee':'Example total · ETH')+'</span><strong>'+(f.state==='blocked'?'Not priced':Core.format(f.total,'eth'))+'</strong></div><dl>'+data+'</dl>';
+  }
+  function trace(){
+    if(!$('trace').parentElement.open)return;
+    const u=yunit(rows);
+    $('trace').innerHTML='<table><caption>Block fee trace · '+u+' per gas; example totals in ETH</caption><thead><tr><th scope="col">Block</th><th scope="col">Gas used</th><th scope="col">Base</th><th scope="col">Next base</th><th scope="col">A status / total</th><th scope="col">B status / total</th></tr></thead><tbody>'+
+      rows.map(r=>'<tr><th scope="row">'+r.index+'</th><td>'+whole(r.gas)+'</td><td>'+Core.format(r.base,u)+'</td><td>'+Core.format(r.next,u)+'</td>'+r.fees.map(f=>'<td>'+types[f.state]+(f.total===undefined?'':' / '+Core.format(f.total,'eth'))+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+  }
+  function render(){
+    try{
+      parsed=Core.parse(model); rows=Core.simulate(model);
+    }catch(err){
+      rows=[]; $('error').hidden=false;$('error').textContent=err.message;
+      $('chart').replaceChildren();$('blocks').replaceChildren();$('summary').replaceChildren();$('trace').replaceChildren();
+      $('blockLabel').textContent=String(index+1).padStart(2,'0');$('railHint').textContent='';
+      $('baseNow').textContent='–';$('baseNext').textContent='–';$('explain').textContent='Correct the scenario input to calculate.';
+      $('feeA').textContent='Profile A unavailable';$('feeB').textContent='Profile B unavailable';
+      for(const k of ['export','save','prev','next','append','remove','empty','target','full'])$(k).disabled=true;
+      $('undo').disabled=!snapshot;
+      return;
+    }
+    $('error').hidden=true;$('error').textContent=''; chart();rail();summary();trace();
+    const r=rows[index],u=yunit(rows);
+    $('blockLabel').textContent=String(r.index).padStart(2,'0');
+    $('baseNow').textContent=money(r.base,u);$('baseNext').textContent=money(r.next,u);
+    const d=r.delta;
+    $('explain').textContent=whole(r.gas)+' / '+whole(r.limit)+' gas used. Target '+whole(r.target)+'. '+
+      (d===0n ? 'No change to the next fee.' : 'Next fee '+(d>0n?'rises':'falls')+' by '+money(d<0n?-d:d,u)+'.');
+    fees($('feeA'),r.fees[0],0);fees($('feeB'),r.fees[1],1);
+    for(const k of ['save','export','empty','target','full'])$(k).disabled=false;
+    $('prev').disabled=index===0;$('next').disabled=index===rows.length-1;
+    $('append').disabled=rows.length===24;$('remove').disabled=rows.length===2;$('undo').disabled=!snapshot;
+  }
+  function custom(){preset='custom';$('preset').value=preset;}
+  function edit(k,value){
+    generation++;
+    custom();note('');
+    if(k==='used')model.blocks[index]=value;
+    else if(k.startsWith('cap')||k.startsWith('tip'))model.lanes[k.endsWith('A')?0:1][k.slice(0,-1)]=value;
+    else model[k]=value;
+    render();
+  }
+  for(const k of fields.concat('used')){
+    $(k).addEventListener('focus',()=>{$(k).dataset.entry=$(k).value;});
+    $(k).addEventListener('input',()=>{
+      if($(k).dataset.entry!==undefined){remember();delete $(k).dataset.entry;}
+      edit(k,$(k).value);
+    });
+  }
+  $('preset').addEventListener('change',()=>{generation++;remember();preset=$('preset').value;model=Core.scenario(preset);index=preset==='surge'?5:preset==='wei'?2:3;inputValues();render();note('Scenario loaded.');});
+  $('prev').addEventListener('click',()=>choose(index-1));$('next').addEventListener('click',()=>choose(index+1));
+  ['empty','target','full'].forEach((k,j)=>$(k).addEventListener('click',()=>{
+    remember();const v=String(usageGas(j===0?0:j===1 ? .5 : 1));$('used').value=v;edit('used',v);
+  }));
+  $('append').addEventListener('click',()=>{
+    generation++;remember();model.blocks.push(String(parsed.blockLimit/2n));custom();choose(model.blocks.length-1);note('Target block added.');
+  });
+  $('remove').addEventListener('click',()=>{
+    generation++;remember();model.blocks.splice(index,1);custom();choose(Math.min(index,model.blocks.length-1));note('Selected block removed.');
+  });
+  $('undo').addEventListener('click',()=>{
+    if(!snapshot)return;
+    generation++;({model,index,preset}=snapshot);snapshot=null;inputValues();render();note('Last step restored.');
+  });
+  function download(data,mime,filename){
+    const url=URL.createObjectURL(new Blob([data],{type:mime})),a=document.createElement('a');
+    a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  $('save').addEventListener('click',()=>{download(JSON.stringify(Core.normalize(model),null,2)+'\n','application/json','base-loom-scenario.json');note('Scenario downloaded.');});
+  $('export').addEventListener('click',()=>{download(Core.trace(model),'text/csv;charset=utf-8','base-loom-trace.csv');note('Trace downloaded. Amounts are in whole wei.');});
+  $('open').addEventListener('click',()=>$('file').click());
+  $('file').addEventListener('change',async()=>{
+    const file=$('file').files[0];$('file').value='';
+    if(!file)return;
+    const ticket=++generation;
+    try{
+      if(file.size>32*1024)throw new Error('Scenario file must be 32 KB or smaller.');
+      let obj;
+      try{obj=JSON.parse(await file.text());}catch{throw new Error('Scenario is not valid JSON.');}
+      if(ticket!==generation)return;
+      obj=Core.normalize(obj);remember();model=obj;index=0;custom();inputValues();render();note('Scenario opened.');
+    }catch(err){if(ticket===generation)note(err.message+' The current scenario was not replaced.');}
+  });
+  $('trace').parentElement.addEventListener('toggle',()=>{if(rows.length)trace();});
+  if(typeof ResizeObserver!=='undefined')new ResizeObserver(chart).observe($('chart').parentElement);
+  else window.addEventListener('resize',chart);
+  inputValues();render();
+})();
+</script>
+</body>
+</html>
